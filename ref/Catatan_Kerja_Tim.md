@@ -1,0 +1,99 @@
+# Panduan Alur Kerja Tim (Agent A dan Agent B)
+
+Dokumen ini adalah panduan kerja harian untuk dua agent pengembang CheckMeet. Sumber utama tetap `PRD.md`. Jika ada aturan yang belum ditetapkan PRD, bagian tersebut ditandai `[ASUMSI]`.
+
+---
+
+## 1. Peran & Batas Kepemilikan
+
+| Area | Agent A | Agent B |
+|---|---|---|
+| Backend | Seluruh Laravel REST API `/api/v1`: auth/RBAC, user, ruangan, booking, approval, pembatalan, aset, blokir, audit, settings, QR, geofence, wajah, check-in, notifikasi, queue, scheduler, migrasi dan seed seluruh tabel, kontrak dan pemanggil face service internal | Tidak ada; seluruh backend Laravel milik Agent A |
+| React JS | Halaman Admin HR (approval/reject, pembatalan, kalender okupansi, daftar booking) | Setup awal React (kerangka, routing, layout, login bersama, API client), halaman Maintenance, Superadmin, review wajah (`admin_hr`) |
+| Flutter | - | Seluruh aplikasi Flutter: login, form booking (QR/manual), Booking Saya, pembatalan, scanner QR, pendaftaran dan verifikasi wajah, check-in GPS, penanganan push |
+| Scheduler | Seluruh scheduler Laravel: peringatan HR, expired, completed, check-in otomatis, reminder akhir | - |
+| Face service | Kontrak internal dan pemanggil di Laravel lewat jaringan internal | Implementasi Python/FastAPI: model pre-trained, enroll, verify 1:1, liveness dasar `[ASUMSI]`, hanya jaringan internal |
+
+Aturan batas:
+- Agent A pemilik seluruh 16 tabel database Laravel; Agent B tidak mengakses database langsung.
+- Agent B (React/Flutter) mengubah status booking hanya lewat API Laravel milik Agent A; face service tidak pernah mengubah data/status booking.
+- Layar React buatan Agent B (setup awal, Maintenance, Superadmin, review wajah) dan seluruh Flutter memakai API milik Agent A.
+- Agent A memanggil face service milik Agent B lewat kontrak internal `docs/API_CONTRACT.md` bagian 13.
+- Perubahan schema, API, atau kontrak internal milik agent lain diminta lewat `docs/HANDOFF.md`.
+
+---
+
+## 2. Alur Kerja Harian
+
+1. Baca `PRD.md` dan dokumen terkait (`docs/ARCHITECTURE.md`, `docs/API_CONTRACT.md`, `docs/data-skema-Tabel-database.md`).
+2. Ambil task dari `docs/TASKS.md` sesuai area sendiri; cek dependensi dan apakah task termasuk Gate 1.
+3. Jika task mengubah kontrak API, perbarui `docs/API_CONTRACT.md` sebelum menulis kode.
+4. Jika task membutuhkan perubahan schema/API milik agent lain, buat entri handoff di `docs/HANDOFF.md`.
+5. Kerjakan implementasi dan test sesuai definition of done di `docs/TASKS.md`.
+6. Jika selesai dan melibatkan lintas agent, perbarui status handoff.
+7. Jangan mengubah migrasi yang sudah di-merge; buat migrasi baru.
+
+---
+
+## 3. Gate 1
+
+Gate 1 wajib selesai sebelum integrasi Agent B:
+1. Struktur project Laravel, React, Flutter.
+2. Auth dan RBAC berjalan.
+3. Migrasi dan seed `users`, `rooms`, `bookings`, `app_settings`.
+4. Booking service (transisi status) beserta test.
+5. `API_CONTRACT.md` untuk auth, rooms, bookings disetujui kedua agent.
+
+Sebelum Gate 1 selesai, Agent B boleh mengerjakan struktur/setup awal React dan Flutter (`B-00`), face service (`B-01`), dan UI dengan mock. Detail task Gate 1 ada di `docs/TASKS.md`.
+
+---
+
+## 4. Handoff
+
+Gunakan `docs/HANDOFF.md` untuk permintaan lintas agent. Setiap handoff wajib mencatat:
+- tanggal,
+- pengirim,
+- penerima,
+- perubahan,
+- file terdampak,
+- cara uji,
+- status.
+
+Perubahan kontrak diperbarui di `docs/API_CONTRACT.md` sebelum kode.
+
+---
+
+## 5. Konvensi Branch dan Commit `[ASUMSI]`
+
+PRD tidak menetapkan konvensi Git. Usulan kesepakatan tim:
+- Branch per task: `agent-a/<task-id>-<ringkas>` atau `agent-b/<task-id>-<ringkas>`.
+- Commit memakai pesan singkat yang menyebut task ID, misalnya `feat(A-04): booking service dan lock anti-bentrok`.
+- Jangan commit `.env`, token, password, atau data wajah.
+- Jangan push langsung ke branch utama; gunakan branch task.
+
+---
+
+## 6. Pantangan
+
+- Jangan mengubah `PRD.md` (kecuali keputusan owner yang disepakati).
+- Jangan menambah fitur di luar PRD.
+- Jangan mengubah status booking langsung dari kode Agent B (React/Flutter); gunakan API Laravel Agent A. Face service tidak boleh mengubah data/status booking.
+- Jangan mengakses database Laravel langsung dari React, Flutter, atau face service.
+- Jangan menambah endpoint/field di luar kontrak `docs/API_CONTRACT.md` tanpa memperbarui kontrak lebih dulu.
+- Jangan mengubah migrasi yang sudah di-merge.
+- Jangan menulis embedding wajah, foto mentah, token, password, atau `.env` ke log/dokumen.
+- Jangan mengubah nama status, tabel, role, endpoint, atau error code dari PRD.
+- Jangan menghapus tanda `[ASUMSI]` tanpa konfirmasi pemilik produk.
+
+---
+
+## 7. Checklist Sebelum Menyatakan Task Selesai
+
+- [ ] FR terkait terpenuhi dan tidak ada fitur tambahan.
+- [ ] Role dan kepemilikan divalidasi di server; error code sesuai `docs/API_CONTRACT.md`.
+- [ ] Test lulus.
+- [ ] Perubahan status booking lewat booking service/API Agent A dan tercatat di audit/riwayat.
+- [ ] Kontrak API diperbarui lebih dulu bila berubah.
+- [ ] Handoff dibuat/diperbarui bila menyentuh area agent lain.
+- [ ] Tidak ada data sensitif di kode/log/dokumen.
+- [ ] Asumsi tetap ditandai `[ASUMSI]`.
