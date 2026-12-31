@@ -67,7 +67,12 @@ Perubahan kontrak diperbarui di `docs/API_CONTRACT.md` sebelum kode.
 
 PRD tidak menetapkan konvensi Git. Usulan kesepakatan tim:
 - Branch per task: `agent-a/<task-id>-<ringkas>` atau `agent-b/<task-id>-<ringkas>`.
-- Commit memakai pesan singkat yang menyebut task ID, misalnya `feat(A-04): booking service dan lock anti-bentrok`.
+- Format pesan commit: `<type>(<area-id>) <description>`, di mana `<type>` sesuai konvensi `feat`, `fix`, `style`, `refactor`, `docs`, `test`, dan `<area-id>` adalah identifikasi area fitur (misal `fr-01-a`, `fr-01-b`) atau task ID (misal `A-04`).
+- Contoh:
+  - `feat(fr-01-a) Login dan RBAC` (untuk Agent A)
+  - `feat(fr-01-b) Login dan RBAC` (untuk Agent B)
+  - `fix(fr-02-b) Penanganan error query booking`
+- Gunakan area-id sesuai area yang dimiliki (Agent A: seluruh backend Laravel, Agent B: React/Flutter), atau gunakan task ID dari `docs/TASKS.md` jika lebih sesuai.
 - Jangan commit `.env`, token, password, atau data wajah.
 - Jangan push langsung ke branch utama; gunakan branch task.
 
