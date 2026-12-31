@@ -66,7 +66,7 @@ Perubahan kontrak diperbarui di `docs/API_CONTRACT.md` sebelum kode.
 ## 5. Konvensi Branch dan Commit `[ASUMSI]`
 
 PRD tidak menetapkan konvensi Git. Usulan kesepakatan tim:
-- Branch per task: `agent-a/<task-id>-<ringkas>` atau `agent-b/<task-id>-<ringkas>`.
+- Penamaan branch **tanpa awalan** `feature/` maupun `agent-a/` / `agent-b/`: langsung kode tiket lowercase kebab-case dengan format `[kode-tiket]-[deskripsi-singkat]`, misal `a-01-auth-sanctum-rbac`, `b-00-setup-react-flutter`.
 - Format pesan commit: `<type>(<area-id>) <description>`, di mana `<type>` sesuai konvensi `feat`, `fix`, `style`, `refactor`, `docs`, `test`, dan `<area-id>` adalah identifikasi area fitur (misal `fr-01-a`, `fr-01-b`) atau task ID (misal `A-04`).
 - Contoh:
   - `feat(fr-01-a) Login dan RBAC` (untuk Agent A)
@@ -78,7 +78,77 @@ PRD tidak menetapkan konvensi Git. Usulan kesepakatan tim:
 
 ---
 
-## 6. Pantangan
+## 6. Tutorial Langkah demi Langkah untuk Developer & Agent `[ASUMSI]`
+
+Berlaku untuk kedua agent. Jobdesk dan contoh branch:
+
+| Peran | Jobdesk | Contoh branch |
+|---|---|---|
+| Agent A | Backend Laravel (API, migrasi, scheduler, queue, notifikasi, QR, geofence, wajah, check-in) + React halaman Admin HR | `a-01-auth-sanctum-rbac`, `a-04-booking-service` |
+| Agent B | Flutter, setup awal React + Maintenance/Superadmin/review wajah, face service Python/FastAPI | `b-00-setup-react-flutter`, `b-01-face-service` |
+
+Ikuti urutan langkah berikut setiap kali mulai mengerjakan tugas baru.
+
+### Langkah 1: Ambil Tugas
+
+1. Buka papan **GitHub Projects** repositori tim (atau `docs/TASKS.md` sebagai sumber task).
+2. Cari kartu tugasmu di kolom **Ready to Do**; tarik ke kolom **In Progress**.
+3. Klik kartu, catat **Nomor Issue-nya** (misal `#3`) dan kode tiketnya (`A-xx` untuk Agent A, `B-xx` untuk Agent B); baca kriteria tugasnya.
+4. Jika task menyentuh kontrak/API milik agent lain, buat entri `docs/HANDOFF.md` sebelum mengedit kode.
+
+### Langkah 2: Buat Branch Baru di Komputer
+
+Buka terminal (Git Bash / PowerShell / Terminal VS Code) di folder proyek lokalmu:
+
+```bash
+# 1. Pastikan kamu berada di branch main
+git checkout main
+
+# 2. Tarik update kode terbaru dari repository utama
+git pull origin main
+
+# 3. Buat dan langsung pindah ke branch tugasmu (kode tiket huruf kecil kebab-case)
+git checkout -b a-01-auth-sanctum-rbac
+```
+
+### Langkah 3: Ngoding dan Simpan Perubahan (Commit)
+
+Setelah selesai menulis kode atau menyelesaikan tugas:
+
+```bash
+# 1. Cek file yang berubah
+git status
+
+# 2. Tambahkan file yang sudah diubah
+git add .
+
+# 3. Buat catatan commit dengan format `<type>(<area-id>) <description>` (lihat bagian 5)
+git commit -m "feat(a-01) Auth Sanctum, login/logout/me, middleware RBAC"
+```
+
+Catatan: periksa `git status` agar `.env`, token, password, atau data wajah tidak ikut ter-commit (lihat bagian 5 dan 7).
+
+### Langkah 4: Kirim Kode (Push) & Buka Pull Request (PR)
+
+Kirim branch barumu ke GitHub:
+
+```bash
+git push -u origin a-01-auth-sanctum-rbac
+```
+
+Setelah berhasil di-push, buka halaman repositori di web GitHub:
+
+1. Klik tombol hijau **Compare & pull request** yang muncul di bagian atas repositori.
+2. Beri judul PR sesuai kode tiket: `[A-01] Auth Sanctum, login/logout/me, middleware RBAC 4 role`.
+
+### Langkah 5: Review dan Merge
+
+- PR di-review sesuai area; lintas agent wajib ditinjau pemilik area terkait. Perubahan kontrak internal face service ditinjau bersama seperti `A-18`.
+- Setelah merge, pindahkan kartu ke **Done**, perbarui status handoff di `docs/HANDOFF.md` bila task lintas agent, lalu lanjut ke task berikutnya (bagian 2, urutan 6).
+
+---
+
+## 7. Pantangan
 
 - Jangan mengubah `PRD.md` (kecuali keputusan owner yang disepakati).
 - Jangan menambah fitur di luar PRD.
@@ -92,7 +162,7 @@ PRD tidak menetapkan konvensi Git. Usulan kesepakatan tim:
 
 ---
 
-## 7. Checklist Sebelum Menyatakan Task Selesai
+## 8. Checklist Sebelum Menyatakan Task Selesai
 
 - [ ] FR terkait terpenuhi dan tidak ada fitur tambahan.
 - [ ] Role dan kepemilikan divalidasi di server; error code sesuai `docs/API_CONTRACT.md`.
